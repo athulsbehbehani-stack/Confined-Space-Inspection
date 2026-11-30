@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd9b0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Confined Space Equipment Inspection</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--card:#fff;--bar:#ffd9b0;--onpri:#3a2200;--tx:#1c2430;--mut:#6b7686;--bd:#e8dfd3;--pri:#ffad5c;--ok:#1a8f4a;--bad:#d4282f;--na:#8a93a1}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bar);border-bottom:1px solid var(--bd);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+h1{font-size:17px;margin:0}
+main{max-width:720px;margin:0 auto;padding:14px 14px 90px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:70px;resize:vertical}
+button{font:inherit;border:0;border-radius:8px;padding:10px 14px;background:var(--pri);color:var(--onpri);font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:#b35900;border:1px solid var(--bd)}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--bd)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.chk{padding:10px 0;border-top:1px solid var(--bd)}.chk:first-child{border-top:0}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg button{flex:1;background:transparent;color:var(--mut);border:1px solid var(--bd);padding:8px}
+.seg button.on.p{background:var(--ok);color:#fff;border-color:var(--ok)}
+.seg button.on.f{background:var(--bad);color:#fff;border-color:var(--bad)}
+.seg button.on.n{background:var(--na);color:#fff;border-color:var(--na)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.ph{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--bd)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;top:4px;right:4px;padding:2px 8px;background:rgba(0,0,0,.65);color:#fff;font-size:13px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}
+.b-pass{background:var(--ok)}.b-fail{background:var(--bad)}.b-cond{background:#d98a00}
+.item{cursor:pointer}.item h3{margin:0 0 2px;font-size:16px}.meta{color:var(--mut);font-size:13px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));border-radius:99px;padding:14px 20px;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:6}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.dl{display:grid;grid-template-columns:110px 1fr;gap:4px 8px;font-size:14px}.dl dt{color:var(--mut)}.dl dd{margin:0}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:20}
+#lb img{max-width:96%;max-height:96%}
+#report{display:none}
+@media print{body.printing{background:#fff;color:#000}body.printing header,body.printing main,body.printing .fab,body.printing #lb{display:none!important}body.printing #report{display:block;color:#000;font:12px/1.4 Arial,Helvetica,sans-serif}
+#report h1{font-size:18px;margin:0 0 4px}#report h2{font-size:13px;color:#c25e00;border-bottom:1px solid #ccc;padding-bottom:2px;margin:16px 0 6px}
+#report table{width:100%;border-collapse:collapse}#report th{text-align:left;width:34%;padding:3px 0;vertical-align:top}#report td{padding:3px 0}
+#report .rs{display:inline-block;color:#fff;padding:3px 12px;border-radius:99px;font-weight:700;margin-bottom:6px}
+#report .pass{background:#1a8f4a}#report .fail{background:#d4282f}#report .cond{background:#d98a00}
+#report .ck td{border-bottom:1px solid #e3e3e3}#report .ck td:last-child{text-align:right;font-weight:700}
+#report .pg{display:grid;grid-template-columns:1fr 1fr;gap:10px}#report .pg figure{margin:0;break-inside:avoid}#report .pg img{width:100%;max-height:260px;object-fit:contain;border:1px solid #ccc}#report figcaption{font-size:10px;color:#666}
+@page{size:A4;margin:14mm}}
+</style></head>
+<body>
+<header><h1 id="ttl">Equipment Inspections</h1><button class="sec" id="back" style="display:none">← Back</button></header>
+<main id="app"></main>
+<button class="fab" id="fab">+ New inspection</button>
+<div id="report"></div>
+<div id="lb"><img alt=""></div>
+<script>
+const TYPES={
+"Gas Monitor":["Calibration valid (within due date)","Bump test performed","Battery charge adequate","Display and sensors working","Audible / visual / vibration alarms OK","Case and inlet filter intact"],
+"SCBA":["Cylinder pressure adequate","Cylinder hydro test date valid","Face mask seal and lens condition","Harness and straps","Regulator, hoses and fittings","Low pressure alarm working"],
+"Trolley Set":["Frame and wheels","Rope / cable condition","Winch and pulley","Brake / lock mechanism","Anchor and connection points"],
+"Safety Harness":["Webbing: cuts, fraying, burns","Stitching intact","D-rings: no cracks or bends","Buckles and adjusters","Label legible, within service date"],
+"Safety Tripod":["Legs and locking pins","Winch / SRL operation","Pulley and anchor point","Feet / base plates","Cable / rope condition","Load rating tag legible"]};
+const EXTRA={
+"SCBA":[{k:"cylMat",l:"Cylinder material",t:"sel",o:["Steel","Composite"]},{k:"cylBar",l:"Cylinder pressure (bar)",t:"num"},{k:"cylSerial",l:"Cylinder serial number",t:"txt"}],
+"Trolley Set":[{k:"cylCount",l:"Cylinder configuration",t:"sel",o:["2 Cylinder","4 Cylinder"]},{k:"cylMat",l:"Cylinder material",t:"sel",o:["Steel","Composite"]},{k:"cylBar",l:"Cylinder pressure (bar)",t:"num"},{k:"cylSerial",l:"Cylinder serial number(s)",t:"txt"}],
+"Safety Harness":[{k:"lanyardSerial",l:"Lanyard serial number",t:"txt"}]};
+const EXTRA_T={"SCBA":"Cylinder details","Trolley Set":"Cylinder details","Safety Harness":"Lanyard details"};
+const $=s=>document.querySelector(s);
+let db=null,mem=[],recs=[],draft=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function open(){return new Promise(r=>{try{const q=indexedDB.open("csinspect",1);q.onupgradeneeded=()=>q.result.createObjectStore("r",{keyPath:"id"});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+const tx=(m,f)=>new Promise(res=>{if(!db)return res(f(null));const t=db.transaction("r",m),o=f(t.objectStore("r"));t.oncomplete=()=>res(o&&o.result);t.onerror=()=>res()});
+async function load(){db=await open();if(db){recs=(await tx("readonly",s=>s.getAll()))||[]}else recs=mem;recs.sort((a,b)=>b.created-a.created)}
+async function save(r){if(db)await tx("readwrite",s=>s.put(r));else if(!mem.includes(r))mem.push(r)}
+async function del(id){if(db)await tx("readwrite",s=>s.delete(id));else mem=mem.filter(r=>r.id!==id);recs=recs.filter(r=>r.id!==id)}
+function status(r){const v=Object.values(r.checks||{});if(r.overall)return r.overall;return v.includes("f")?"Fail":"Pass"}
+const bcls=s=>s==="Pass"?"b-pass":s==="Fail"?"b-fail":"b-cond";
+function setHead(t,back){$("#ttl").textContent=t;$("#back").style.display=back?"":"none";$("#fab").style.display=back?"none":""}
+let filter="All",q="";
+function list(){
+ setHead("Equipment Inspections",false);
+ const rows=recs.filter(r=>(filter==="All"||r.type===filter)&&(!q||(r.site+r.equipId+r.inspector+(r.company||"")+(r.project||"")).toLowerCase().includes(q.toLowerCase())));
+ $("#app").innerHTML=`<div class="row noprint" style="margin-bottom:12px"><input id="q" placeholder="Search site, ID, inspector" value="${esc(q)}"><select id="f"><option>All</option>${Object.keys(TYPES).map(t=>`<option ${t===filter?"selected":""}>${t}</option>`).join("")}</select></div>`+
+ (rows.length?rows.map(r=>{const s=status(r);return `<div class="card item" data-id="${r.id}"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><h3>${esc([r.company,r.type,r.serial||r.equipId].filter(Boolean).join(" "))}</h3><span class="badge ${bcls(s)}" style="flex:none;min-width:0">${s}</span></div><div class="meta">${r.project?esc(r.project)+" · ":""}${esc(r.site)} · ${esc(r.date)} · ${esc(r.inspector)}${r.photos.length?` · ${r.photos.length} photo${r.photos.length>1?"s":""}`:""}</div></div>`}).join(""):`<div class="empty">No inspections yet.<br>Tap “+ New inspection” to add one.</div>`);
+ $("#app").insertAdjacentHTML("beforeend",`<div class="row noprint" style="margin-top:8px"><button class="sec" id="exp">⬇ Backup</button><button class="sec" id="imp">⬆ Restore</button><input type="file" id="impf" accept=".json,application/json" hidden></div>`);
+ $("#exp").onclick=backup;$("#imp").onclick=()=>$("#impf").click();$("#impf").onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=""};
+ $("#q").oninput=e=>{q=e.target.value;const p=e.target.selectionStart;list();const n=$("#q");n.focus();n.setSelectionRange(p,p)};
+ $("#f").onchange=e=>{filter=e.target.value;list()};
+ document.querySelectorAll(".item").forEach(el=>el.onclick=()=>view(el.dataset.id));
+}
+function compress(file){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.72))};im.onerror=()=>res(null);im.src=fr.result};fr.onerror=()=>res(null);fr.readAsDataURL(file)})}
+function form(r){
+ draft=r||{id:"i"+Date.now(),created:Date.now(),type:"Gas Monitor",extra:{},company:"",contact:"",phone:"",project:"",site:"",date:new Date().toISOString().slice(0,10),inspector:"",equipId:"",serial:"",checks:{},notes:{},overall:"",remarks:"",photos:[]};
+ setHead(r?"Edit inspection":"New inspection",true);
+ const d=draft;d.extra=d.extra||{};
+ $("#app").innerHTML=`<div class="card"><b>Client &amp; project</b><label>Company name</label><input id="company" value="${esc(d.company)}"><label>Project name</label><input id="project" value="${esc(d.project)}"><div class="row"><div><label>Contact person</label><input id="contact" value="${esc(d.contact)}"></div><div><label>Contact number</label><input id="phone" type="tel" value="${esc(d.phone)}"></div></div></div>
+ <div class="card"><label style="margin-top:0">Equipment type</label><select id="type">${Object.keys(TYPES).map(t=>`<option ${t===d.type?"selected":""}>${t}</option>`).join("")}</select>
+ <div class="row"><div><label>Equipment ID / Tag</label><input id="equipId" value="${esc(d.equipId)}"></div><div><label>Serial no.</label><input id="serial" value="${esc(d.serial)}"></div></div>
+ <label>Site / Location</label><input id="site" value="${esc(d.site)}">
+ <div class="row"><div><label>Date</label><input type="date" id="date" value="${esc(d.date)}"></div><div><label>Inspector</label><input id="inspector" value="${esc(d.inspector)}"></div></div></div>
+ <div id="extra"></div>
+ <div class="card"><b>Checklist</b><div id="cl"></div></div>
+ <div class="card"><b>Photos</b><div class="row noprint" style="margin-top:8px"><button class="sec" id="cam">📷 Take photo</button><button class="sec" id="gal">🖼 Add from gallery</button></div>
+ <input type="file" id="fc" accept="image/*" capture="environment" hidden><input type="file" id="fg" accept="image/*" multiple hidden><div class="photos" id="ph"></div></div>
+ <div class="card"><label style="margin-top:0">Overall result</label><select id="overall"><option value="">Auto (from checklist)</option><option>Pass</option><option>Conditional</option><option>Fail</option></select>
+ <label>Remarks / corrective action</label><textarea id="remarks">${esc(d.remarks)}</textarea></div>
+ <div class="row"><button id="save">Save inspection</button><button class="sec" id="savepdf">Save &amp; create PDF</button></div>`;
+ $("#overall").value=d.overall||"";
+ const renderCl=()=>{$("#cl").innerHTML=TYPES[d.type].map((t,i)=>{const v=d.checks[t]||"";return `<div class="chk"><div>${esc(t)}</div><div class="seg" data-t="${i}"><button class="p ${v==="p"?"on":""}" data-v="p">Pass</button><button class="f ${v==="f"?"on":""}" data-v="f">Fail</button><button class="n ${v==="n"?"on":""}" data-v="n">N/A</button></div></div>`}).join("");
+  document.querySelectorAll(".seg").forEach(sg=>sg.onclick=e=>{const b=e.target.closest("button");if(!b)return;d.checks[TYPES[d.type][sg.dataset.t]]=b.dataset.v;renderCl()})};
+ const renderExtra=()=>{const f=EXTRA[d.type];$("#extra").innerHTML=f?`<div class="card"><b>${EXTRA_T[d.type]}</b>${f.map(x=>`<label>${x.l}</label>`+(x.t==="sel"?`<select data-x="${x.k}"><option value="">Select</option>${x.o.map(o=>`<option ${d.extra[x.k]===o?"selected":""}>${o}</option>`).join("")}</select>`:`<input data-x="${x.k}" ${x.t==="num"?'type="number" inputmode="decimal"':''} value="${esc(d.extra[x.k])}">`)).join("")}</div>`:""};
+ const renderPh=()=>{$("#ph").innerHTML=d.photos.map((p,i)=>`<div class="ph"><img src="${p}" data-i="${i}" alt="Inspection photo ${i+1}"><button data-x="${i}">✕</button></div>`).join("");
+  $("#ph").querySelectorAll("img").forEach(im=>im.onclick=()=>zoom(im.src));
+  $("#ph").querySelectorAll("button").forEach(b=>b.onclick=()=>{d.photos.splice(+b.dataset.x,1);renderPh()})};
+ renderCl();renderPh();renderExtra();
+ $("#type").onchange=e=>{d.type=e.target.value;d.checks={};renderCl();renderExtra()};
+ $("#cam").onclick=()=>$("#fc").click();$("#gal").onclick=()=>$("#fg").click();
+ const add=async e=>{for(const f of e.target.files){const u=await compress(f);if(u)d.photos.push(u)}e.target.value="";renderPh()};
+ $("#fc").onchange=add;$("#fg").onchange=add;
+ const doSave=async pdf=>{["company","project","contact","phone","equipId","serial","site","date","inspector","remarks"].forEach(k=>d[k]=$("#"+k).value.trim());d.overall=$("#overall").value;
+  document.querySelectorAll("[data-x]").forEach(el=>d.extra[el.dataset.x]=el.value.trim());
+  if(!d.site||!d.inspector){alert("Please enter site and inspector.");return}
+  await save(d);if(!recs.includes(d))recs.unshift(d);if(pdf)await makePdf(d);list()};
+ $("#save").onclick=()=>doSave(false);$("#savepdf").onclick=()=>doSave(true);
+}
+function view(id){
+ const r=recs.find(x=>x.id===id);if(!r)return list();setHead("Inspection details",true);const s=status(r);
+ const lab={p:"Pass",f:"Fail",n:"N/A"},col={p:"var(--ok)",f:"var(--bad)",n:"var(--na)"};
+ $("#app").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><h3 style="margin:0">${esc(r.type)}</h3><span class="badge ${bcls(s)}" style="flex:none;min-width:0">${s}</span></div>
+ <dl class="dl" style="margin-top:10px"><dt>Company</dt><dd>${esc(r.company)||"—"}</dd><dt>Project</dt><dd>${esc(r.project)||"—"}</dd><dt>Contact</dt><dd>${esc(r.contact)||"—"}</dd><dt>Phone</dt><dd>${esc(r.phone)||"—"}</dd><dt>Equipment ID</dt><dd>${esc(r.equipId)||"—"}</dd><dt>Serial no.</dt><dd>${esc(r.serial)||"—"}</dd><dt>Site</dt><dd>${esc(r.site)}</dd><dt>Date</dt><dd>${esc(r.date)}</dd><dt>Inspector</dt><dd>${esc(r.inspector)}</dd>${(EXTRA[r.type]||[]).map(x=>`<dt>${x.l}</dt><dd>${esc((r.extra||{})[x.k])||"—"}</dd>`).join("")}</dl></div>
+ <div class="card"><b>Checklist</b>${TYPES[r.type].map(t=>{const v=r.checks[t];return `<div class="chk row" style="justify-content:space-between;flex-wrap:nowrap"><span>${esc(t)}</span><b style="flex:none;min-width:0;color:${col[v]||"var(--mut)"}">${lab[v]||"—"}</b></div>`}).join("")}</div>
+ ${r.remarks?`<div class="card"><b>Remarks</b><p style="white-space:pre-wrap;margin:6px 0 0">${esc(r.remarks)}</p></div>`:""}
+ ${r.photos.length?`<div class="card"><b>Photos</b><div class="photos">${r.photos.map((p,i)=>`<div class="ph"><img src="${p}" alt="Inspection photo ${i+1}"></div>`).join("")}</div></div>`:""}
+ <div class="row noprint"><button id="pdf">📄 Create PDF report</button><button class="sec" id="ed">Edit</button><button class="danger" id="dl">Delete</button></div>`;
+ document.querySelectorAll(".photos img").forEach(im=>im.onclick=()=>zoom(im.src));
+ $("#ed").onclick=()=>form(r);$("#pdf").onclick=()=>makePdf(r);
+ $("#dl").onclick=async()=>{if(confirm("Delete this inspection?")){await del(r.id);list()}};
+}
+function reportHtml(r){const s=status(r),c=s==="Pass"?"pass":s==="Fail"?"fail":"cond",lab={p:"PASS",f:"FAIL",n:"N/A"},col={p:"#1a8f4a",f:"#d4282f"};
+ const kv=(k,v)=>`<tr><th>${k}</th><td>${esc(v)||"-"}</td></tr>`;
+ return `<h1>Confined Space Equipment Inspection Report</h1><div class="rs ${c}">${s.toUpperCase()}</div>
+ <h2>Client &amp; Project</h2><table>${kv("Company",r.company)}${kv("Project",r.project)}${kv("Contact person",r.contact)}${kv("Contact number",r.phone)}${kv("Site / Location",r.site)}</table>
+ <h2>Equipment Details</h2><table>${kv("Equipment type",r.type)}${kv("Equipment ID / Tag",r.equipId)}${kv("Serial number",r.serial)}${(EXTRA[r.type]||[]).map(x=>kv(x.l,(r.extra||{})[x.k])).join("")}${kv("Inspection date",r.date)}${kv("Inspector",r.inspector)}${kv("Overall result",s)}</table>
+ <h2>Inspection Checklist</h2><table class="ck">${TYPES[r.type].map((t,i)=>{const v=r.checks[t];return `<tr><td>${i+1}. ${esc(t)}</td><td style="color:${col[v]||"#666"}">${lab[v]||"NOT CHECKED"}</td></tr>`}).join("")}</table>
+ ${r.remarks?`<h2>Remarks / Corrective Action</h2><div style="white-space:pre-wrap">${esc(r.remarks)}</div>`:""}
+ ${r.photos.length?`<h2 style="break-before:page">Photographs (${r.photos.length})</h2><div class="pg">${r.photos.map((p,i)=>`<figure><img src="${p}" alt=""><figcaption>Photo ${i+1}</figcaption></figure>`).join("")}</div>`:""}
+ <p style="margin-top:18px;font-size:10px;color:#666">Generated ${new Date().toLocaleDateString()}</p>`}
+function makePdf(r){const old=document.title;$("#report").innerHTML=reportHtml(r);document.body.classList.add("printing");
+ document.title=("Inspection_"+r.type+"_"+(r.serial||r.equipId||r.date)+"_"+r.date).replace(/[^A-Za-z0-9_-]+/g,"_");
+ setTimeout(()=>{window.print();setTimeout(()=>{document.title=old},500)},150)}
+window.addEventListener("afterprint",()=>document.body.classList.remove("printing"));
+function backup(){const b=new Blob([JSON.stringify(recs)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="inspection-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove()}
+async function restore(f){try{const arr=JSON.parse(await f.text());let n=0;for(const r of arr){if(r&&r.id&&r.type&&TYPES[r.type]){await save(r);n++}}await load();list();alert(n+" inspection(s) restored.")}catch(e){alert("Could not read that backup file.")}}
+function zoom(src){const l=$("#lb");l.querySelector("img").src=src;l.style.display="flex"}
+$("#lb").onclick=()=>$("#lb").style.display="none";
+$("#fab").onclick=()=>form();$("#back").onclick=list;
+load().then(list);
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
